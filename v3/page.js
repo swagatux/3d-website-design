@@ -6,7 +6,7 @@ import { moment, paint, crop, SCREENS, TOTAL, FOLLOW, COUNT } from './ride.js';
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), byId = id => document.getElementById(id);
 const ride = byId('ride'), stage = byId('stage'), canvas = byId('view'), bar = byId('load'), hint = byId('hint');
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), phone = Math.min(screen.width, screen.height) < 500, net = navigator.connection;
-const thin = !!net && (net.saveData || /2g|3g/.test(net.effectiveType || ''));      // a slow connection gets smaller pictures
+const weak = !net ? 0 : net.saveData || /2g/.test(net.effectiveType) ? 2 : /3g/.test(net.effectiveType) ? 1 : 0;      // a weak connection gets smaller pictures: 1 of the train, 2 of the station too
 ride.style.height = (TOTAL + 1) * 100 + 'svh';
 document.documentElement.style.setProperty('--screens', TOTAL);
 
@@ -49,7 +49,7 @@ async function upload(i) {
   const old = cards[i]; cards[i] = { i, tex: S.tex(pic), cut: [x / set.w, y / set.h, (x + w) / set.w, (y + h) / set.h] }; pic.close(); if (old) gl.deleteTexture(old.tex); drawn.s = -1; wake();
 }
 async function fetchTrain(step) {
-  const need = needed(), set = SETS[need > 1340 && !phone && !thin ? 1 : 0]; size = Math.max(1280, Math.ceil(need / 32) * 32);
+  const need = needed(), set = SETS[need > 1340 && !phone && !weak ? 1 : 0]; size = Math.max(1280, Math.ceil(need / 32) * 32);
   let n = 0; const lane = async () => { while (n < order.length && !quit) { const k = n++, i = order[k]; if (k > 3) await loaded; if (quit) break; try {      // four pictures first, then the station, then the others
     const r = await fetch(set.dir + String(i).padStart(3, '0') + '.webp'); if (!r.ok) throw 0; file[i] = { blob: await r.blob(), set }; await known; await upload(i); } catch { /* its neighbours fill the gap */ } step && step(); } };
   await Promise.all(Array.from({ length: 6 }, lane));
@@ -123,7 +123,7 @@ async function start() {
   let n = 0; const all = 24 + order.length, step = () => { bar.style.transform = `scaleX(${Math.min(1, ++n / all)})`; if (n >= all) bar.classList.add('off'); };
   const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u); step(); return r; };
   const train = fetchTrain(step);
-  await S.load('data/', { small: phone || thin, shadow: phone ? 1536 : 2048, samples: phone ? 2 : 4, get, cuts: tell }); done();
+  await S.load('data/', { small: phone || weak > 1, shadow: phone ? 1536 : 2048, samples: phone ? 2 : 4, get, cuts: tell }); done();
   place(); if (!tune()) throw new Error('too slow for the moving scene'); ready = true; wake(); await train; bar.classList.add('off'); if (!cards.some(Boolean)) throw new Error('no pictures of the train');
 }
 // five still pictures follow the scroll while the scene is loading, and stay if there is no WebGL 2
@@ -138,7 +138,7 @@ function still() {
   const show = () => { const s = goal(); if (hint) hint.classList.toggle('off', s > 0.06); follow(s); }; addEventListener('scroll', show, { passive: true }); show();
 }
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); ready = false; stage.classList.remove('on'); });
-canvas.addEventListener('webglcontextrestored', () => { cards.fill(undefined); asked.length = 0; timer = null; S = new Station(gl); S.load('data/', { small: phone || thin, shadow: phone ? 1536 : 2048, samples: phone ? 2 : 4 }).then(() => { drawn.s = -1; place(); ready = true; wake(); for (const i of order) if (file[i]) upload(i); }); });
+canvas.addEventListener('webglcontextrestored', () => { cards.fill(undefined); asked.length = 0; timer = null; S = new Station(gl); S.load('data/', { small: phone || weak > 1, shadow: phone ? 1536 : 2048, samples: phone ? 2 : 4 }).then(() => { drawn.s = -1; place(); ready = true; wake(); for (const i of order) if (file[i]) upload(i); }); });
 addEventListener('scroll', wake, { passive: true });
 new ResizeObserver(() => { cut(poster, 0); place(); wake(); }).observe(stage);
 new IntersectionObserver(e => { seen = e[0].isIntersecting; wake(); }).observe(stage);
