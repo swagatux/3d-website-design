@@ -12,7 +12,7 @@ document.documentElement.style.setProperty('--screens', TOTAL);
 
 let S = null, gl = null, ready = false;                       // station
 let at = -1, speed = 0, last = 0, run = 0, seen = true;       // scroll: where the scene is (in screens), how fast it moves
-let drawn = { s: -1, blur: -1, w: 0 }, clock = 0;
+let drawn = { s: -1, blur: -1, w: 0 }, clock = 0, rest = 0, fine = false, again = false;      // rest: since when nothing moves.  fine: the fine picture for this place is there.  again: a new picture of the train has come
 let quality = 1, beat = 0, slow = 0, count = 0, turns = 0;     // speed: how fine the station is drawn, shortest time between two pictures, what they cost
 
 // a still picture is cut like the moving one: same part of the picture on every screen
@@ -28,7 +28,7 @@ function place() {
   const [W, H] = extent(); if (!W || !H || !S) return;
   const fine = Math.min(1, Math.sqrt((phone ? 0.8e6 : 1.7e6) / (W * H))) * quality;
   if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-  if (S.size(W, H, fine, phone ? 2 : 4)) drawn.s = -1;
+  if (S.size(W, H, fine, phone ? 2 : 4, phone ? 0 : Math.min(fine / quality, fine * 2.5))) drawn.s = -1;
 }
 
 // ---------- Train pictures ----------
@@ -46,7 +46,7 @@ async function upload(i) {
   const { blob, set } = file[i], [x0, y0, x1, y1] = S.cuts[i], x = Math.floor(x0 * set.w), y = Math.floor(y0 * set.h), w = Math.ceil(x1 * set.w) - x, h = Math.ceil(y1 * set.h) - y, k = Math.min(1, size / set.w);
   const pic = await createImageBitmap(blob, x, y, w, h, { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none', ...(k < 0.97 && { resizeWidth: Math.round(w * k), resizeHeight: Math.round(h * k), resizeQuality: 'high' }) }).catch(() => createImageBitmap(blob, x, y, w, h));
   if (stage.classList.contains('on')) await slot(); if (gl.isContextLost()) return;
-  const old = cards[i]; cards[i] = { i, tex: S.tex(pic), cut: [x / set.w, y / set.h, (x + w) / set.w, (y + h) / set.h] }; pic.close(); if (old) gl.deleteTexture(old.tex); drawn.s = -1; wake();
+  const old = cards[i]; cards[i] = { i, tex: S.tex(pic), cut: [x / set.w, y / set.h, (x + w) / set.w, (y + h) / set.h] }; pic.close(); if (old) gl.deleteTexture(old.tex); again = true; wake();
 }
 async function fetchTrain(step) {
   const need = needed(), set = SETS[need > 1340 && !phone && !weak ? 1 : 0]; size = Math.max(1280, Math.ceil(need / 32) * 32);
@@ -76,17 +76,19 @@ function tick(now) {
   if (ready && seen) {
     read(); if (!speed) settle(); else if (!timer && dt < 0.09) { count++; slow = slow ? slow * 0.95 + dt * 50 : dt * 1000; }
     const moving = Math.abs(at - drawn.s) > 1e-5, rush = clamp(Math.abs(speed) / 2.4), blur = Math.round(rush * 24) / 24, resized = drawn.w !== canvas.width;
-    if (moving || resized || blur !== drawn.blur || (!calm.matches && now - clock > 30)) {        // at rest only mist and dust drift on, at half speed
+    const better = S.finer && !fine && !speed && !moving && now - rest > 260;                      // once it has come to rest, the station is drawn again as fine as the screen
+    if (moving || resized || better || again || blur !== drawn.blur || (!calm.matches && now - clock > 30)) {        // at rest only mist and dust drift on, at half speed
       const m = moment(at), pics = around(m), fresh = moving || resized || (blur !== drawn.blur && m.speed + m.turn > 0);
       if (pics) {
         const watch = fresh && speed && timer && asked.length < 3 && gl.createQuery(); if (watch) { gl.beginQuery(timer.TIME_ELAPSED_EXT, watch); asked.push(watch); }
-        paint(S, m, pics, calm.matches ? 3 : now / 1000, { fresh, rush: blur, calm: calm.matches });
+        if (fresh) { S.mix = 0; fine = false; rest = now; } else if (better) { S.mix = calm.matches ? 1 : 0.02; fine = true; } else if (fine) S.mix = Math.min(1, S.mix + (now - clock) / 320);
+        paint(S, m, pics, calm.matches ? 3 : now / 1000, { fresh, fine: better && !fresh, rush: blur, calm: calm.matches });
         if (watch) gl.endQuery(timer.TIME_ELAPSED_EXT);
         if (fresh) drawn = { s: at, blur, w: canvas.width }; else drawn.blur = blur;
-        clock = now; stage.classList.add('on');
+        clock = now; again = false; stage.classList.add('on');
       }
     }
-    if (moving || at !== to || !calm.matches) wake();
+    if (moving || at !== to || !calm.matches || (S.finer && !fine) || again) wake();
   } else { if (!stage.classList.contains('on')) follow(at); if (at !== to) wake(); }
 }
 function wake() { if (!run) run = requestAnimationFrame(tick); }

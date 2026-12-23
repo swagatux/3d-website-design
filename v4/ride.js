@@ -155,6 +155,7 @@ export function paint(S, m, pics, time, o) {
   const win = windowAt(m.t), box = crop(m, S.W / S.H), rush = o.calm ? 0 : o.rush ?? 0;
   const lens = { ...LENS, run: o.calm ? 0 : RUSH * m.speed * (0.5 + 0.5 * rush), turn: TURN * m.turn * rush };
   if (o.fresh) { S.own = m.own; S.draw(m.t, m.x, win, box, o.open ? null : hidden(m), lens); S.finish(lens); }
+  if (o.fine) { S.own = m.own; S.sharpen(m.t, m.x, win, box, hidden(m), lens); }
   const pal = S.slots(m.t, m.x).pal, tidy = o.plain, dx = m.lead * 217;
   S.put('b');
   const span = [NOSE + m.lead + m.x - (m.u > 0 ? TRAIN : 90), NOSE + m.lead + m.x - 3];              // where the train stands: clouds behind it stay behind it
