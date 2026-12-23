@@ -44,7 +44,7 @@ const slot = () => queue = queue.then(() => new Promise(go => { const t = setTim
 async function upload(i) {
   const { blob, set } = file[i], [x0, y0, x1, y1] = S.cuts[i], x = Math.floor(x0 * set.w), y = Math.floor(y0 * set.h), w = Math.ceil(x1 * set.w) - x, h = Math.ceil(y1 * set.h) - y, k = Math.min(1, size / set.w);
   const pic = await createImageBitmap(blob, x, y, w, h, { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none', ...(k < 0.97 && { resizeWidth: Math.round(w * k), resizeHeight: Math.round(h * k), resizeQuality: 'high' }) }).catch(() => createImageBitmap(blob, x, y, w, h));
-  await slot(); if (gl.isContextLost()) return;
+  if (stage.classList.contains('on')) await slot(); if (gl.isContextLost()) return;
   const old = cards[i]; cards[i] = { i, tex: S.tex(pic), cut: [x / set.w, y / set.h, (x + w) / set.w, (y + h) / set.h] }; pic.close(); if (old) gl.deleteTexture(old.tex); drawn.s = -1; wake();
 }
 async function fetchTrain(step) {
@@ -107,7 +107,7 @@ function settle() {
 // Before the scene shows up, a few pictures are drawn and timed. A slower graphics card gets a slightly coarser station (the train always keeps its full sharpness),
 // and half of the pictures on a very fast screen, in an even rhythm. false: far too slow, for example without a graphics card
 function tune() {
-  timer = gl.getExtension('EXT_disjoint_timer_query_webgl2'); const px = new Uint8Array(4), time = n => { const t = performance.now(); for (let i = 0; i < n; i++) paint(S, moment(0.02 + i * 0.01), null, i / 60, { fresh: true, rush: 0.4 }); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t) / n; };
+  timer = gl.getExtension('EXT_disjoint_timer_query_webgl2'); const px = new Uint8Array(4), time = n => { const t = performance.now(); for (let i = 0; i < n; i++) paint(S, moment(0.02 + i * 0.01), cards[0] ? [cards[0], cards[0]] : null, i / 60, { fresh: true, rush: 0.4 }); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t) / n; };
   time(1); let cost = time(1); if (cost < 250) { time(3); cost = Math.min(time(3), time(3)); }      // the very first picture also has to wait for the programs
   for (let i = 0; i < 2 && cost > 14 && quality > 0.5; i++) { quality = Math.max(0.5, quality * Math.sqrt(clamp(8 / (cost - 4.5), 0.2, 0.97))); place(); if (cost < 250) time(1); cost = time(cost < 250 ? 3 : 1); }
   beat = cost < 6 ? 0 : 10.5; drawn.s = -1; return cost < 160 || self.keepScene;
