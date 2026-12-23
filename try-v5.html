@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex"><title>Vande Bharat at Mumbai CSMT</title>
+<base href="v5/">
+<meta name="description" content="An illustrated scroll scene. It opens on the painted building of Mumbai CSMT at dawn. Scroll to rise through the mist into the station, turn around the Vande Bharat Express at platform 1, and watch it leave into golden mist.">
+<meta property="og:type" content="website"><meta property="og:title" content="Vande Bharat at Mumbai CSMT"><meta property="og:description" content="An illustrated scroll scene. It opens on the painted building of Mumbai CSMT at dawn. Scroll to rise through the mist into the station, turn around the Vande Bharat Express at platform 1, and watch it leave into golden mist.">
+<meta property="og:url" content="https://swagatux.github.io/3d-website-design/"><meta property="og:image" content="https://swagatux.github.io/3d-website-design/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#7d6284">
+<link rel="icon" type="image/png" href="../icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="modulepreload" href="front.js"><link rel="modulepreload" href="ride.js"><link rel="modulepreload" href="station.js">
+<link rel="preload" as="image" href="front/sky.webp">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:#7d6284}
+.ride{height:1246vh}                                  /* the script sets the exact length, see LEAD in front.js and SCREENS in ride.js */
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#f0b3ab}
+.station{position:absolute;inset:0;will-change:transform}
+.stage canvas,.poster,.stills img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.poster,.stills img{object-fit:cover;object-position:79% 60%}
+.stage canvas{opacity:0;transition:opacity .6s}
+.stage.on canvas{opacity:1}
+.stills img{opacity:0;transition:opacity .5s}
+.stills img.on{opacity:1}
+
+/* ---------- main screen ---------- */
+/* front.js moves the layers with the scroll (transform); the slow movements below use translate, rotate and opacity, so the two never meet */
+.front{--h:max(41vw,clamp(84.7svh,73.8svh + 21.7vw,104.3svh));position:absolute;left:0;top:0;width:100%;height:103.5svh;overflow:hidden;will-change:transform;background:linear-gradient(#d692a0,#f0a6a4 32%,#fcc1aa 62%,#ffdcbc 86%,#ffecd1)}
+.front>*,.house>*,.mist{will-change:transform}
+.front picture,.front img,.mist img{display:block}
+.heaven{position:absolute;left:-2%;top:-3svh;width:104%;height:116svh;background:radial-gradient(44% 42% at 27.5% 54%,#ffeecd9c,#ffeecd5c 42%,#ffeecd00),url(front/sky.webp) 50% 0/cover}
+.cloud{position:absolute}.cloud img{width:100%}
+.cloud1{left:-5.5vw;top:9.9svh;width:max(88svh,37vw)}.cloud2{left:65vw;top:7.8svh;width:max(85svh,36vw)}.cloud3{left:47.5vw;top:33svh;width:max(102svh,43vw)}.cloud4{left:-12vw;top:39.6svh;width:max(112svh,47vw)}
+.house{position:absolute;left:50%;bottom:calc(var(--h)*-.0335);height:var(--h);aspect-ratio:3400/1554;translate:-50.6% 0}
+.house>*{position:absolute;left:0;top:0;width:100%}.house img{width:100%}
+.house .trees{top:73.359%}.house .wall{top:79.537%}
+.house .palm1{left:39.882%;top:61.004%;width:7.765%}.house .palm2{left:52.294%;top:60.103%;width:7.824%}.house .palm3{left:60.941%;top:68.597%;width:5.529%}
+@media (max-aspect-ratio:78/100){.house{aspect-ratio:1400/1554;translate:-50% 0}.house .palm1{left:24.857%;width:18.857%}.house .palm2{left:55%;width:19%}.house .palm3{left:76%;width:13.429%}}
+.mist{position:absolute;left:50%;translate:-50% 0;pointer-events:none}
+.mist img{width:100%;height:100%}
+.mist.a{top:85svh;width:max(114vw,190svh);height:60svh}.mist.b{top:102svh;width:max(150vw,190svh);height:62svh}
+.stage.gone .front,.stage.gone .mist{visibility:hidden}
+
+/* it comes up out of the mist, then the air keeps moving a little */
+.js .house img,.js .cloud img,.js .heaven,.js .mist img{opacity:0}
+.js .near .house img,.js .near .cloud img,.js .near .heaven,.js .near .mist img{opacity:.01}
+.js .here .house img,.js .here .cloud img,.js .here .heaven,.js .here .mist img{opacity:1}
+.js .here .cloud img{opacity:var(--o,.8)}
+.cloud2 img{--o:.85}.cloud3 img{--o:.65}.cloud4 img{--o:.7}.mist.b img{--o:.95}
+@media (prefers-reduced-motion:no-preference){
+.rise .heaven{animation:show .7s ease-out both}
+.rise .build img{animation:rise 2.1s .18s cubic-bezier(.16,.72,.22,1) both}
+.rise .trees img{animation:rise 2.1s .26s cubic-bezier(.16,.72,.22,1) both}
+.rise .palm3 img{animation:rise 2.1s .30s cubic-bezier(.16,.72,.22,1) both,sway 7.5s 2.5s ease-in-out infinite alternate}
+.rise .palm1 img{animation:rise 2.1s .34s cubic-bezier(.16,.72,.22,1) both,sway 6.4s 2.5s ease-in-out infinite alternate}
+.rise .palm2 img{animation:rise 2.1s .38s cubic-bezier(.16,.72,.22,1) both,sway 7.1s 2.6s ease-in-out infinite alternate-reverse}
+.rise .wall img{animation:rise 2.1s .40s cubic-bezier(.16,.72,.22,1) both}
+.here .palm1 img{transform-origin:55% 100%}.here .palm2 img{transform-origin:47% 100%}.here .palm3 img{transform-origin:55% 100%}
+.rise .cloud img{animation:puff 2.2s .2s ease-out both,drift 64s ease-in-out infinite alternate}
+.rise .cloud2 img,.rise .cloud4 img{animation-duration:2.2s,78s;animation-direction:normal,alternate-reverse}
+.rise .mist.a img{animation:sink 2.5s cubic-bezier(.32,.06,.2,1) both,flow 38s 2.5s ease-in-out infinite alternate}
+.rise .mist.b img{animation:sink 2.5s .05s cubic-bezier(.32,.06,.2,1) both,flow 27s 2.6s ease-in-out infinite alternate-reverse}
+.gone .front *,.gone .mist *{animation-play-state:paused!important}
+}
+@keyframes show{from{opacity:0}}
+@keyframes rise{from{opacity:0;translate:0 11svh}40%{opacity:1}to{translate:0 0}}
+@keyframes puff{from{opacity:0}}
+@keyframes drift{from{translate:-2.2% 0}to{translate:3.2% 0}}
+@keyframes sink{from{opacity:0;translate:0 -42svh}13%{opacity:1}to{translate:0 0}}
+@keyframes flow{from{translate:0 0}to{translate:2.4% 0}}
+@keyframes sway{from{rotate:0deg}to{rotate:.9deg}}
+
+/* thin line while pictures are still loading */
+.load{position:absolute;left:0;bottom:0;width:100%;height:3px;background:#fff3d6;transform:scaleX(0);transform-origin:0 50%;transition:opacity .5s,transform .3s}
+.load.off,.load.wait{opacity:0}
+
+/* small hint at the start */
+.hint{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;justify-items:center;gap:8px;color:#fffaf3;font:600 14px/1 "Avenir Next","Segoe UI",system-ui,sans-serif;letter-spacing:.04em;text-shadow:0 0 3px #4a1c3c,0 0 9px #4a1c3ccc,0 1px 16px #4a1c3c;opacity:0;transition:opacity .6s;pointer-events:none}
+.hint i{width:2px;height:26px;border-radius:2px;background:linear-gradient(#fffaf3 45%,#fffaf34d 0) 0 0/100% 200%;box-shadow:0 0 3px #4a1c3ccc,0 0 8px #4a1c3c99;animation:down 1.8s ease-in-out infinite}
+.here .hint{opacity:1}.rise .hint{transition-delay:2.1s}
+.stage .hint.off{opacity:0;transition-delay:0s}
+@keyframes down{0%{background-position:0 100%}60%,100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.hint i{animation:none}.stage canvas,.stills img{transition:none}}
+</style>
+</head>
+<body>
+<main class="ride" id="ride">
+  <div class="stage" id="stage">
+    <div class="station">
+      <img class="poster" src="poster/0.webp" alt="" fetchpriority="low" decoding="async">
+      <div class="stills" aria-hidden="true">
+        <img data-src="poster/0.webp" data-from="0" alt=""><img data-src="poster/1.webp" data-from="0.9" alt=""><img data-src="poster/2.webp" data-from="2.5" alt=""><img data-src="poster/3.webp" data-from="5" alt=""><img data-src="poster/4.webp" data-from="8.6" alt="">
+      </div>
+      <canvas id="view" role="img" aria-label="An illustrated Vande Bharat Express at Mumbai CSMT, platform 1. Scrolling turns the view from the front of the train to its side. Then the train leaves the station and disappears in golden mist."></canvas>
+    </div>
+    <div class="front" role="img" aria-label="The painted building of Mumbai CSMT at dawn, with its dome, clock and corner towers, palm trees in front of it and mist at its foot.">
+      <div class="heaven"></div>
+      <div class="cloud cloud1"><img src="front/cloud1.webp" alt="" decoding="async"></div><div class="cloud cloud2"><img src="front/cloud0.webp" alt="" decoding="async"></div><div class="cloud cloud3"><img src="front/cloud2.webp" alt="" decoding="async"></div><div class="cloud cloud4"><img src="front/cloud2.webp" alt="" decoding="async"></div>
+      <div class="house">
+        <picture class="build"><source media="(max-aspect-ratio:78/100)" srcset="front/p/build.webp"><img src="front/build.webp" alt="" fetchpriority="high" decoding="async"></picture>
+        <picture class="trees"><source media="(max-aspect-ratio:78/100)" srcset="front/p/trees.webp"><img src="front/trees.webp" alt="" decoding="async"></picture>
+        <div class="palm3"><img src="front/palm3.webp" alt="" decoding="async"></div><div class="palm1"><img src="front/palm1.webp" alt="" decoding="async"></div><div class="palm2"><img src="front/palm2.webp" alt="" decoding="async"></div>
+        <picture class="wall"><source media="(max-aspect-ratio:78/100)" srcset="front/p/wall.webp"><img src="front/wall.webp" alt="" decoding="async"></picture>
+      </div>
+    </div>
+    <div class="mist a" aria-hidden="true"><img src="front/mistA.webp" alt="" decoding="async"></div><div class="mist b" aria-hidden="true"><img src="front/mistB.webp" alt="" decoding="async"></div>
+    <div class="hint" id="hint" aria-hidden="true">Scroll<i></i></div>
+    <div class="load wait" id="load" aria-hidden="true"></div>
+  </div>
+</main>
+<script type="module" src="page.js"></script>
+</body>
+</html>
