@@ -4,4 +4,4 @@ An illustrated scroll scene. Scrolling turns the camera from the front of the tr
 
 Live: https://swagatux.github.io/3d-website-design/
 
-The page is plain HTML and JavaScript (WebGL 2), without a build step. Each version lives in its own folder (`v1`), and `index.html` points to the current one.
+The page is plain HTML and JavaScript (WebGL 2), without a build step. Each version lives in its own folder (`v4`), and `index.html` points to the current one. The pictures of the train are in `frames`.
